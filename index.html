@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>RED BULL | Unleash Your Energy</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=JetBrains+Mono:wght@500&family=Geist:wght@400;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#2a2a2e",
+            "on-secondary": "#690006",
+            "on-primary-fixed-variant": "#38427d",
+            "tertiary-fixed-dim": "#c1c7cb",
+            "on-tertiary": "#2b3135",
+            "surface-container": "#1f1f23",
+            "surface": "#131317",
+            "secondary-container": "#db031a",
+            "on-error-container": "#ffdad6",
+            "tertiary-container": "#0f1518",
+            "on-error": "#690005",
+            "surface-variant": "#343439",
+            "on-background": "#e4e1e7",
+            "secondary-fixed-dim": "#ffb4ab",
+            "on-tertiary-fixed": "#161c20",
+            "on-surface": "#e4e1e7",
+            "on-primary-container": "#707bb9",
+            "surface-dim": "#131317",
+            "outline-variant": "#454650",
+            "tertiary-fixed": "#dde3e7",
+            "on-tertiary-container": "#797f83",
+            "surface-container-low": "#1b1b1f",
+            "on-tertiary-fixed-variant": "#41484b",
+            "inverse-on-surface": "#303034",
+            "background": "#131317",
+            "secondary": "#ffb4ab",
+            "on-primary": "#202b65",
+            "on-primary-fixed": "#08144f",
+            "primary-container": "#000b49",
+            "error-container": "#93000a",
+            "tertiary": "#c1c7cb",
+            "surface-container-highest": "#343439",
+            "primary-fixed": "#dee0ff",
+            "on-surface-variant": "#c6c5d1",
+            "surface-tint": "#bac3ff",
+            "primary-fixed-dim": "#bac3ff",
+            "on-secondary-fixed": "#410002",
+            "surface-container-lowest": "#0e0e12",
+            "surface-bright": "#39393d",
+            "primary": "#bac3ff",
+            "secondary-fixed": "#ffdad6",
+            "inverse-primary": "#505a96",
+            "outline": "#90909b",
+            "on-secondary-container": "#ffecea",
+            "error": "#ffb4ab",
+            "on-secondary-fixed-variant": "#93000d",
+            "inverse-surface": "#e4e1e7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "24px",
+            "max-width": "1440px",
+            "unit": "8px",
+            "margin-mobile": "20px",
+            "margin-desktop": "64px"
+          },
+          "fontFamily": {
+            "label-mono": ["JetBrains Mono"],
+            "headline-lg": ["Montserrat"],
+            "title-md": ["Montserrat"],
+            "body-lg": ["Geist"],
+            "display-xl": ["Montserrat"],
+            "body-sm": ["Geist"],
+            "headline-lg-mobile": ["Montserrat"]
+          },
+          "fontSize": {
+            "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+            "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+            "title-md": ["24px", {"lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+            "display-xl": ["80px", {"lineHeight": "88px", "letterSpacing": "-0.04em", "fontWeight": "900"}],
+            "body-sm": ["14px", {"lineHeight": "22px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+            "headline-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+          }
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="font-body-lg text-on-surface selection:bg-primary selection:text-on-primary">
+
+  <!-- Global Energy Background Shader -->
+  <div class="fixed inset-0 w-full h-full opacity-20 pointer-events-none z-0" style="display:block;">
+    <canvas id="shader-canvas-ANIMATION_5" style="display:block;width:100%;height:100%"></canvas>
+    <script>
+      (function() {
+        const canvas = document.getElementById('shader-canvas-ANIMATION_5');
+        function syncSize() {
+          const w = canvas.clientWidth  || 1280;
+          const h = canvas.clientHeight || 720;
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width  = w;
+            canvas.height = h;
+          }
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(syncSize).observe(canvas);
+        }
+        syncSize();
+
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (!gl) return;
+        const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+        const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    float noise = sin(uv.x * 10.0 + u_time) * cos(uv.y * 8.0 - u_time * 0.5);
+    float glow = 0.02 / (abs(uv.y - 0.5 + noise * 0.1));
+    
+    vec3 color1 = vec3(0.0, 0.04, 0.28);
+    vec3 color2 = vec3(0.0, 0.8, 1.0);
+    
+    vec3 finalColor = mix(color1, color2, glow);
+    finalColor += vec3(0.1, 0.0, 0.0) * sin(u_time * 0.5);
+    
+    gl_FragColor = vec4(finalColor * 0.5, 1.0);
+}`;
+        function cs(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        }
+        const prog = gl.createProgram();
+        gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+        gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        const pos = gl.getAttribLocation(prog, 'a_position');
+        gl.enableVertexAttribArray(pos);
+        gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uRes = gl.getUniformLocation(prog, 'u_resolution');
+        const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+        let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+        window.addEventListener('mousemove', (event) => {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width && rect.height) {
+            const nx = (event.clientX - rect.left) / rect.width;
+            const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+            mouse.x = nx * canvas.width;
+            mouse.y = ny * canvas.height;
+          }
+        });
+
+        function render(t) {
+          if (typeof ResizeObserver === 'undefined') syncSize();
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          if (uTime) gl.uniform1f(uTime, t * 0.001);
+          if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+          if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          requestAnimationFrame(render);
+        }
+        render(0);
+      })();
+    </script>
+  </div>
+
+  <!-- Scroll Animation Section (Sticky Wrapper) -->
+  <div id="scroll-animation-wrapper">
+    <div class="sticky-container">
+      <canvas id="animation-canvas"></canvas>
+      
+      <!-- Fixed Overlay Text for Hero Section -->
+      <div id="hero-overlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-30 px-margin-mobile">
+        <h1 class="font-display-xl text-6xl md:text-8xl lg:text-9xl uppercase italic font-black text-center tracking-tighter leading-none text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+          RED BULL
+        </h1>
+        <p class="font-title-md text-xl md:text-3xl lg:text-4xl uppercase italic font-black text-center tracking-widest text-secondary-container mt-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
+          GIVES YOU WINGS
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Sections below the Scroll Animation -->
+  <div class="relative z-10">
+
+    <!-- Product Features Bento -->
+    <section class="relative py-24 px-margin-desktop max-w-max-width mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+        <div class="glass glass-glow p-8 flex flex-col items-start gap-4 transition-all group">
+          <div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-2xl" data-icon="bolt">bolt</span>
+          </div>
+          <h3 class="font-title-md text-title-md">Energy Boost</h3>
+          <p class="text-body-sm text-on-surface-variant">Instant mental and physical activation for peak performance windows.</p>
+        </div>
+        <div class="glass glass-glow p-8 flex flex-col items-start gap-4 transition-all">
+          <div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-2xl" data-icon="ac_unit">ac_unit</span>
+          </div>
+          <h3 class="font-title-md text-title-md">Refreshing Taste</h3>
+          <p class="text-body-sm text-on-surface-variant">Iconic flavor profile designed to be served chilled for maximum impact.</p>
+        </div>
+        <div class="glass glass-glow p-8 flex flex-col items-start gap-4 transition-all">
+          <div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-2xl" data-icon="diamond">diamond</span>
+          </div>
+          <h3 class="font-title-md text-title-md">Premium Ingredients</h3>
+          <p class="text-body-sm text-on-surface-variant">High-quality caffeine, taurine, and B-group vitamins in precise ratios.</p>
+        </div>
+        <div class="glass glass-glow p-8 flex flex-col items-start gap-4 transition-all">
+          <div class="w-12 h-12 flex items-center justify-center rounded-full bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-2xl" data-icon="speed">speed</span>
+          </div>
+          <h3 class="font-title-md text-title-md">Performance</h3>
+          <p class="text-body-sm text-on-surface-variant">Trusted by professional athletes and high-performing creators globally.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Red Bull -->
+    <section class="relative py-32 overflow-hidden bg-surface-container-low">
+      <div class="absolute left-0 top-0 w-1/2 h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+      <div class="max-w-max-width mx-auto px-margin-desktop grid md:grid-cols-2 gap-16 items-center">
+        <div>
+          <span class="font-label-mono text-label-mono text-primary uppercase mb-4 block">Engineered for Excellence</span>
+          <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg italic uppercase mb-8">Fuel for your <span class="text-secondary">Focus</span></h2>
+          <p class="font-body-lg text-on-surface-variant mb-12">Whether you're breaking world records or crushing late-night deadlines, Red Bull provides the cognitive edge needed to stay sharp and present.</p>
+          <div class="space-y-6">
+            <div class="flex items-center gap-4">
+              <div class="w-1 h-12 bg-secondary"></div>
+              <span class="font-title-md text-title-md">BUILT FOR THE BOLD</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-1 h-12 bg-primary"></div>
+              <span class="font-title-md text-title-md">GIVES YOU WIIINGS</span>
+            </div>
+          </div>
+        </div>
+        <div class="relative group">
+          <div class="absolute -inset-4 bg-primary/20 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <img class="relative w-full rounded-xl grayscale hover:grayscale-0 transition-all duration-700" alt="Extreme sports athlete motocross stunt" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSuvZFdJSLM4WhMObP44cEbiYoD3jriE6hXUuBjxIBuY9q4ShTPEY4Nm2T0ZDUjc4JQRvYMVHbXiDPtD_DkLes49oFeQQBNL3ZqZXYfQ21jAkUrxm6ZoazVT6w9oRN3QPq73QhK-kBCmYDP4cl7skHMBcHiJf__oyyV73NYvH4kAmxxyVWlbhkHv1BtnfH122-VJey9K3xKQ3l1EuNnZnhesFNzP9ypK7WnZvPZilWZAen7wNuYXJmSOtbz5NOYZl_w5pA0EwBwMoL"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingredients Infographic -->
+    <section class="py-24 px-margin-desktop max-w-max-width mx-auto">
+      <h2 class="font-title-md text-title-md text-center mb-16 uppercase tracking-[0.2em]">What's Inside</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+        <div class="glass p-8 flex items-center gap-6">
+          <div class="w-20 text-primary font-display-xl text-title-md italic">C</div>
+          <div class="flex-1">
+            <div class="flex justify-between mb-2">
+              <span class="font-label-mono text-label-mono uppercase">Caffeine</span>
+              <span class="font-label-mono text-label-mono text-primary">80mg</span>
+            </div>
+            <div class="h-1 bg-surface-variant w-full">
+              <div class="h-full bg-primary" style="width: 80%"></div>
+            </div>
+            <p class="mt-4 text-body-sm text-on-surface-variant">Stimulates cognitive functions and improves concentration.</p>
+          </div>
+        </div>
+        <div class="glass p-8 flex items-center gap-6">
+          <div class="w-20 text-secondary font-display-xl text-title-md italic">T</div>
+          <div class="flex-1">
+            <div class="flex justify-between mb-2">
+              <span class="font-label-mono text-label-mono uppercase">Taurine</span>
+              <span class="font-label-mono text-label-mono text-secondary">Pure Grade</span>
+            </div>
+            <div class="h-1 bg-surface-variant w-full">
+              <div class="h-full bg-secondary" style="width: 95%"></div>
+            </div>
+            <p class="mt-4 text-body-sm text-on-surface-variant">An amino acid naturally occurring in the human body.</p>
+          </div>
+        </div>
+        <div class="glass p-8 flex items-center gap-6">
+          <div class="w-20 text-primary font-display-xl text-title-md italic">B</div>
+          <div class="flex-1">
+            <div class="flex justify-between mb-2">
+              <span class="font-label-mono text-label-mono uppercase">B-Vitamins</span>
+              <span class="font-label-mono text-label-mono text-primary">Complex</span>
+            </div>
+            <div class="h-1 bg-surface-variant w-full">
+              <div class="h-full bg-primary" style="width: 100%"></div>
+            </div>
+            <p class="mt-4 text-body-sm text-on-surface-variant">Contribute to normal energy-yielding metabolism.</p>
+          </div>
+        </div>
+        <div class="glass p-8 flex items-center gap-6">
+          <div class="w-20 text-secondary font-display-xl text-title-md italic">S</div>
+          <div class="flex-1">
+            <div class="flex justify-between mb-2">
+              <span class="font-label-mono text-label-mono uppercase">Sugars</span>
+              <span class="font-label-mono text-label-mono text-secondary">Balanced</span>
+            </div>
+            <div class="h-1 bg-surface-variant w-full">
+              <div class="h-full bg-secondary" style="width: 40%"></div>
+            </div>
+            <p class="mt-4 text-body-sm text-on-surface-variant">Sugar from sugar beets, providing quick metabolic fuel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lifestyle Grid -->
+    <section class="py-24 px-margin-desktop">
+      <div class="max-w-max-width mx-auto">
+        <div class="flex justify-between items-end mb-12">
+          <h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg italic uppercase">The World of <span class="text-primary">Wings</span></h2>
+          <p class="font-label-mono text-label-mono uppercase text-on-surface-variant max-w-xs text-right hidden md:block">Capturing moments of pure human potential across the globe.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 h-[600px]">
+          <div class="relative group overflow-hidden rounded-xl col-span-2 row-span-2">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="E-sports arena with gamer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO6jXtAZ-ndwq4wsPgFvQcbqmHKaKlwFAB9OkP6cLvldvCjjPJv_QM7mYgliLNf5okzJUJSTR9CoI1qWVRQu15dA0z_sqCnYu1oaGu41zClAETYWth6fCgb2ugCvKWc6jkvgDxZ6m16be3028Oyx9QkyMygft5qq61-E-rArWP9uqpMCkIGYHMziHRr1Kl1jO3VHPNzaLTxnH2LsjbLlJh5FC5NtKjUWV0q2voUW91kn9yonDRJnExKPpPkSFLS6MmQYwJjXJuFHr3"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent p-8 flex flex-col justify-end">
+              <span class="font-label-mono text-label-mono text-primary mb-2">E-SPORTS</span>
+              <h4 class="font-title-md text-title-md uppercase">Clutch Performance</h4>
+            </div>
+          </div>
+          <div class="relative group overflow-hidden rounded-xl">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Athlete training in gym" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBd7blC3t0ohBck312F7C-IhPEls_5IAXceAshiQPHNF4gQPktUeReI8CLkBE3Qic1ndB7ovWAVIOJyEPOk95x96-vSSoNC8c07ZkNxECPlFrK5wtiNYT54Mk5FdTtVKoLapYGi8ZgdvH1BLvjJEzsJatGF_9_Z2G7R5kNm-_HnbvHnT7URvozlOeRD1isqHzY71CdA87UKDuSK1804AUQnXo8_PxwqCDlUtQIuS_vxNyTnzZ36lh8YqGhi3dHlMw-Lr3fjQs94aazJ"/>
+          </div>
+          <div class="relative group overflow-hidden rounded-xl">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="DJ performing at music festival" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9a-cInGvdV7L-n1usoGZDInbMJDRzVeubW8WNKatVrKFFGLaOY6FzcEaKe2AuEyjzL_0h9HmY5ymp8ve7CdArbLizBwLNbRTVhK74l8z2OZBjBkHPju4dYW6n-dvQd4J3SBOj5bRs0i-mqdftYI88aCaFAAjjX0D5RGOTTJOL7Ju4j0Ow4ya34xAF8QwQK_lStVzaM7dTjhwU8enhfuGNMdI2OtNh-MMuVCqkXFZdXvz26QBnztx9ndoHcGCzKXJeHNPMNdRtKfEm"/>
+          </div>
+          <div class="relative group overflow-hidden rounded-xl col-span-2">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Sleek programmer workspace" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOaWlinNOzssTo5YAvPArzziU9h7Qc5Hxik0WxnzmNL6yR2wU_QZvrST3pZfpW2SHRkohqznViezhPItBdRVi-unn1FydRLV7ZwkkzlVKRiYNz1ySuOlwC5SvbOtMX9wJBwxWV2Gl7oJXSu63SDgvHwO-fAw4ueencOKTTtUhvv8b24OIpfgflZE6vcjNMPwkGVFCnoSQM2RgbJRPovrldjAY1vLOq9IX4zPpOgDecpPeLc5dndM0Zl3JIhr_5jLE3vSenqfYTAM4Z"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-6 flex flex-col justify-end">
+              <h4 class="font-label-mono text-label-mono uppercase">Content Creation</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Carousel -->
+    <section class="py-24 bg-surface-container-low">
+      <div class="max-w-max-width mx-auto px-margin-desktop">
+        <h2 class="font-title-md text-title-md mb-12 uppercase tracking-widest text-center">Edition Selection</h2>
+        <div class="flex gap-gutter overflow-x-auto scroll-hide pb-8">
+          <div class="min-w-[300px] glass p-10 flex flex-col items-center gap-6 hover:scale-105 transition-all cursor-pointer">
+            <img alt="Original" class="h-64 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVI3JSAX8eLHzmLxS4xwR0S4i06qXBopOhzFZPGX-bYkmwuo7NOYgD8XeB08RReg5LxpsAbt43sCkmzfstq_uJd0ctPoLpc1PGfCKNNTxruAE4qCGkNXPZsqkiLkUf5KD32S3prrMwkEeO_enzn_47QONxZ4sY8QamtHERAtAtkmhsm2qrovPmTqVZk5cUc6nzkk9tVrNT6vEwnR_EgYA4mSSWkLt1DwLoxUe3sk6M9TBHHc-CpAFFebka6cZaQrk9uLnNztWJZ2Xv"/>
+            <h4 class="font-title-md text-title-md text-primary uppercase italic">The Original</h4>
+            <span class="font-label-mono text-label-mono opacity-60">Classic Energy</span>
+          </div>
+          <div class="min-w-[300px] glass p-10 flex flex-col items-center gap-6 hover:scale-105 transition-all cursor-pointer">
+            <div class="h-64 flex items-center justify-center opacity-50 italic text-secondary-fixed">Sugarfree</div>
+            <h4 class="font-title-md text-title-md text-secondary uppercase italic">Sugarfree</h4>
+            <span class="font-label-mono text-label-mono opacity-60">Zero Guilt</span>
+          </div>
+          <div class="min-w-[300px] glass p-10 flex flex-col items-center gap-6 hover:scale-105 transition-all cursor-pointer">
+            <div class="h-64 flex items-center justify-center text-yellow-400 italic">Tropical</div>
+            <h4 class="font-title-md text-title-md text-yellow-400 uppercase italic">Tropical</h4>
+            <span class="font-label-mono text-label-mono opacity-60">Yellow Edition</span>
+          </div>
+          <div class="min-w-[300px] glass p-10 flex flex-col items-center gap-6 hover:scale-105 transition-all cursor-pointer">
+            <div class="h-64 flex items-center justify-center text-red-500 italic">Watermelon</div>
+            <h4 class="font-title-md text-title-md text-red-500 uppercase italic">Watermelon</h4>
+            <span class="font-label-mono text-label-mono opacity-60">Red Edition</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="py-24 px-margin-desktop max-w-max-width mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+        <div class="glass p-8 relative">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+          </div>
+          <p class="font-body-lg italic mb-6">"My daily ritual before every qualifier. The focus it provides is unmatched in the industry."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-primary/20"></div>
+            <div>
+              <span class="block font-title-md text-[14px]">Alex R.</span>
+              <span class="text-body-sm opacity-60">Pro Gamer</span>
+            </div>
+          </div>
+        </div>
+        <div class="glass p-8 relative">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+          </div>
+          <p class="font-body-lg italic mb-6">"Red Bull has been my travel companion for over a decade. It literally gives me wings."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-secondary/20"></div>
+            <div>
+              <span class="block font-title-md text-[14px]">Sarah M.</span>
+              <span class="text-body-sm opacity-60">Adventure Photographer</span>
+            </div>
+          </div>
+        </div>
+        <div class="glass p-8 relative">
+          <div class="flex text-primary mb-4">
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">star</span>
+          </div>
+          <p class="font-body-lg italic mb-6">"Precision in a can. When I need to focus on deep work, this is my go-to choice."</p>
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-primary/20"></div>
+            <div>
+              <span class="block font-title-md text-[14px]">James L.</span>
+              <span class="text-body-sm opacity-60">Software Engineer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="py-24 px-margin-desktop max-w-2xl mx-auto">
+      <h2 class="font-title-md text-title-md text-center mb-12 uppercase tracking-widest">Common Questions</h2>
+      <div class="space-y-4">
+        <details class="glass group" open>
+          <summary class="p-6 cursor-pointer list-none flex justify-between items-center font-title-md text-[18px]">
+            When should I drink Red Bull?
+            <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+          </summary>
+          <div class="p-6 pt-0 text-on-surface-variant font-body-sm">
+            Red Bull Energy Drink is appreciated worldwide by top athletes, students, and in highly demanding professions as well as during long drives. Best enjoyed chilled.
+          </div>
+        </details>
+        <details class="glass group">
+          <summary class="p-6 cursor-pointer list-none flex justify-between items-center font-title-md text-[18px]">
+            Is Red Bull suitable for vegetarians?
+            <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+          </summary>
+          <div class="p-6 pt-0 text-on-surface-variant font-body-sm">
+            Yes, Red Bull Energy Drink is suitable for vegetarians. It does not contain any animal products or substances derived from animals.
+          </div>
+        </details>
+        <details class="glass group">
+          <summary class="p-6 cursor-pointer list-none flex justify-between items-center font-title-md text-[18px]">
+            How much caffeine is in a can?
+            <span class="material-symbols-outlined group-open:rotate-180 transition-transform">expand_more</span>
+          </summary>
+          <div class="p-6 pt-0 text-on-surface-variant font-body-sm">
+            One 250ml can of Red Bull Energy Drink contains 80mg of caffeine, which is about the same as in a cup of home-brewed coffee.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="relative py-48 text-center overflow-hidden">
+      <div class="absolute inset-0 bg-primary opacity-5"></div>
+      <div class="max-w-max-width mx-auto px-margin-desktop relative z-10">
+        <h2 class="font-display-xl text-headline-lg-mobile md:text-headline-lg italic uppercase mb-8">FUEL YOUR NEXT <span class="text-primary text-glow-cyan">ADVENTURE</span></h2>
+        <button class="px-16 py-6 racing-gradient font-display-xl text-title-md italic uppercase text-white hover:scale-105 transition-all shadow-[0_0_50px_rgba(219,3,26,0.3)]">
+          GET THE WIIINGS
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container-lowest py-16 border-t border-surface-variant">
+      <div class="max-w-max-width mx-auto px-margin-desktop grid grid-cols-1 md:grid-cols-4 gap-gutter">
+        <div class="col-span-1 md:col-span-1">
+          <div class="font-display-xl text-headline-lg-mobile text-on-surface opacity-20 italic mb-6">
+            RED BULL
+          </div>
+          <p class="text-body-sm text-on-surface-variant mb-6">Vitalizes Body and Mind.</p>
+          <div class="flex gap-4">
+            <a class="w-10 h-10 glass rounded-full flex items-center justify-center hover:text-primary transition-all" href="#">
+              <span class="material-symbols-outlined">public</span>
+            </a>
+            <a class="w-10 h-10 glass rounded-full flex items-center justify-center hover:text-primary transition-all" href="#">
+              <span class="material-symbols-outlined">share</span>
+            </a>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <h5 class="font-title-md text-[16px] uppercase tracking-widest text-primary">Company</h5>
+          <ul class="space-y-2 font-body-sm text-on-surface-variant">
+            <li><a class="hover:text-primary transition-colors" href="#">About Us</a></li>
+            <li><a class="hover:text-primary transition-colors" href="#">Jobs</a></li>
+            <li><a class="hover:text-primary transition-colors" href="#">Newsroom</a></li>
+          </ul>
+        </div>
+        <div class="space-y-4">
+          <h5 class="font-title-md text-[16px] uppercase tracking-widest text-primary">Contact</h5>
+          <ul class="space-y-2 font-body-sm text-on-surface-variant">
+            <li><a class="hover:text-primary transition-colors" href="#">Newsletter</a></li>
+            <li><a class="hover:text-primary transition-colors" href="#">Help Center</a></li>
+            <li><a class="hover:text-primary transition-colors" href="#">Cookie Policy</a></li>
+          </ul>
+        </div>
+        <div class="space-y-4">
+          <h5 class="font-title-md text-[16px] uppercase tracking-widest text-primary">Join the Energy</h5>
+          <div class="flex">
+            <input class="bg-white/5 border-none focus:ring-1 focus:ring-primary text-body-sm w-full" placeholder="Email address" type="email"/>
+            <button class="bg-primary text-on-primary px-4 py-2 hover:opacity-90">
+              <span class="material-symbols-outlined">send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="max-w-max-width mx-auto px-margin-desktop mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between gap-4">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">© 2024 RED BULL. ALL RIGHTS RESERVED.</span>
+        <div class="flex gap-6 font-body-sm text-body-sm text-on-surface-variant">
+          <a class="hover:text-primary transition-all" href="#">Privacy Policy</a>
+          <a class="hover:text-primary transition-all" href="#">Terms of Use</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
